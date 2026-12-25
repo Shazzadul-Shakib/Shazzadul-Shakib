@@ -25,13 +25,6 @@ Tools:        Git, VS Code, Swagger, Postman, Vercel, Docker, CI/CD, Github Acti
 
 - **[Extrack](https://extrack.me)** - Personal finance tracker with monolothic architecture.
 - **[Interview Ladder](https://interview-ladder.vercel.app)** - Practise interview questions from your first day to the big-tech bar.
-- **[Accord-AI](https://accord-ai-client.vercel.app)** - Topic-based real-time chats and generate AI-powered summaries of their conversations
-- **[MovieLab](https://movie-lab-mu.vercel.app)** - Responsive movie browsing application using The Movie Database(TMDB) API.
-- **[FlowBuilder](https://flow-builder-client.vercel.app)** - Building and testing email automation workflows.
-- **[ORS Tracker](https://ors-tracker-client-kappa.vercel.app)** - Manage Operational Roadworthiness Scores (ORS) with role-based features.
-- **[ProjectGate](https://project-gate-client.vercel.app)** - Role-Based Project Management System.
-- **[Twin Credits](https://twin-credits-client.vercel.app)** - A referral and credit system, enabling users to earn rewards, manage credits, and access digital products seamlessly.
-- **[Raptor Tech Landing page](https://raptortechltd-mu.vercel.app)** - Landing page for Raptortech Ltd.
 
 ## 📊 GitHub Stats
 
