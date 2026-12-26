@@ -1,15 +1,8 @@
 import { HiOutlineBriefcase } from 'react-icons/hi2';
+import ExpandableList from '@/components/ui/ExpandableList';
 import Section from '@/components/ui/Section';
 import Tags from '@/components/ui/Tags';
 import { getExperiences } from '@/lib/queries';
-
-const Bullets = ({ items }: { items: string[] }) => (
-  <ul className='list-disc space-y-2 pl-5 leading-relaxed text-muted marker:text-cyan'>
-    {items.map((point) => (
-      <li key={point}>{point}</li>
-    ))}
-  </ul>
-);
 
 export default async function ExperienceSection() {
   const experiences = await getExperiences();
@@ -33,16 +26,7 @@ export default async function ExperienceSection() {
                   <span className='tag'>{exp.type}</span>
                 </div>
               </div>
-              <Bullets items={exp.description.slice(0, 3)} />
-              {exp.description.length > 3 && (
-                <details className='group mt-2'>
-                  <summary className='link mb-2 cursor-pointer list-none'>
-                    <span className='group-open:hidden'>Show {exp.description.length - 3} more</span>
-                    <span className='hidden group-open:inline'>Show less</span>
-                  </summary>
-                  <Bullets items={exp.description.slice(3)} />
-                </details>
-              )}
+              <ExpandableList items={exp.description} />
               <div className='mt-5 border-t border-line pt-4'>
                 <Tags items={exp.tech} />
               </div>
