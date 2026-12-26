@@ -71,9 +71,11 @@ export default function ProjectCard({ project, wide, headingLevel: Heading = 'h3
   const hidden = project.tech.length - 5;
 
   return (
-    <article className={cn('panel spot group grid h-full content-start gap-5 p-4', wide && 'lg:grid-cols-2 lg:items-center lg:gap-8')}>
-      <ProjectShot project={project} />
-      <div className='flex h-full flex-col items-start gap-3 px-1 pb-1'>
+    <article className={cn('panel spot group flex h-full flex-col gap-5 p-4', wide && 'lg:grid lg:grid-cols-2 lg:gap-8')}>
+      <div className={cn(wide && 'lg:self-center')}>
+        <ProjectShot project={project} />
+      </div>
+      <div className='flex flex-1 flex-col items-start gap-3 px-1 pb-1'>
         {project.featured && <span className='tag !border-cyan/40 !text-cyan'>Featured</span>}
         <Heading className='text-2xl font-semibold tracking-tight'>{project.title}</Heading>
         <p className='line-clamp-3 leading-relaxed text-muted'>{project.description}</p>
