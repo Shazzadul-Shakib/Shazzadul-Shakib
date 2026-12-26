@@ -1,20 +1,14 @@
-import BlogForm from '@/components/admin/BlogForm';
 import type { Metadata } from 'next';
+import PageHeader from '@/components/admin/PageHeader';
+import BlogForm from '@/components/admin/BlogForm';
 
-export const metadata: Metadata = { title: 'New Blog Post' };
+export const metadata: Metadata = { title: 'New post' };
 
-export default function NewBlogPage() {
+export default function Page() {
   return (
-    <div className='p-8 max-w-4xl'>
-      <div className='mb-8'>
-        <h1 className='text-2xl font-grotesk font-bold text-text-primary'>
-          Create New Post
-        </h1>
-        <p className='text-text-muted text-sm mt-1'>
-          Write and publish a new blog post
-        </p>
-      </div>
+    <>
+      <PageHeader title='New post' description='Write and publish a new blog post.' />
       <BlogForm mode='create' />
-    </div>
+    </>
   );
 }

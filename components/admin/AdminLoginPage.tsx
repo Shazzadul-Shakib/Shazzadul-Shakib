@@ -4,6 +4,7 @@ import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Button from '@/components/ui/Button';
+import Field from '@/components/ui/Field';
 import { HiEye, HiEyeSlash } from 'react-icons/hi2';
 
 export default function AdminLoginPage() {
@@ -34,101 +35,53 @@ export default function AdminLoginPage() {
     router.push('/admin/dashboard');
   };
 
-  const inputClass =
-    'w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted/50 focus:outline-none focus:border-accent-violet/60 focus:bg-accent-violet/5 transition-all duration-200 text-sm';
-
   return (
-    <div className='min-h-screen flex items-center justify-center px-6 bg-deep relative overflow-hidden'>
-      <div className='absolute top-1/4 left-1/4 w-80 h-80 bg-accent-violet blob animate-float-blob opacity-10 pointer-events-none' />
-      <div
-        className='absolute bottom-1/4 right-1/4 w-72 h-72 bg-accent-cyan blob animate-float-blob opacity-10 pointer-events-none'
-        style={{ animationDelay: '-6s' }}
-      />
+    <main className='flex min-h-screen items-center justify-center px-5 py-10'>
+      <div className='rise w-full max-w-sm'>
+        <Image src='/logoW.png' width={40} height={40} alt='' className='mb-6' />
+        <h1 className='text-3xl font-semibold tracking-tight'>Admin sign in</h1>
+        <p className='mt-2 text-sm text-muted'>Restricted to the portfolio owner.</p>
 
-      <div className='relative w-full max-w-md'>
-        <div className='bg-surface border border-border-glass rounded-3xl p-8 shadow-2xl shadow-black/40'>
-          <div className='flex flex-col items-center gap-4 mb-8'>
-            <div className='relative w-12 h-12'>
-              <Image
-                src='/logoW.png'
-                fill
-                alt='Logo'
-                className='object-contain'
-              />
-            </div>
-            <div className='text-center'>
-              <h1 className='text-2xl font-grotesk font-bold text-text-primary'>
-                Admin Portal
-              </h1>
-              <p className='text-text-muted text-sm mt-1'>
-                Sign in to manage your portfolio
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={submit} className='flex flex-col gap-4'>
-            {error && (
-              <div className='px-4 py-3 rounded-xl bg-accent-cyan/12 border border-accent-cyan/30 text-accent-cyan text-sm text-center'>
-                {error}
-              </div>
+        <form onSubmit={submit} className='mt-8 flex flex-col gap-4'>
+          {error && (
+            <p role='alert' className='rounded-md border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-sm text-danger'>
+              {error}
+            </p>
+          )}
+          <Field label='Email'>
+            {(props) => (
+              <input {...props} type='email' name='email' autoComplete='email' value={form.email} onChange={change} required />
             )}
-
-            <div className='flex flex-col gap-1.5'>
-              <label className='text-xs font-medium text-text-muted'>
-                Email
-              </label>
-              <input
-                className={inputClass}
-                type='email'
-                name='email'
-                placeholder='admin@example.com'
-                value={form.email}
-                onChange={change}
-                required
-                autoComplete='email'
-              />
-            </div>
-
-            <div className='flex flex-col gap-1.5'>
-              <label className='text-xs font-medium text-text-muted'>
-                Password
-              </label>
+          </Field>
+          <Field label='Password'>
+            {(props) => (
               <div className='relative'>
                 <input
-                  className={`${inputClass} pr-12`}
+                  {...props}
+                  className='field pr-12'
                   type={showPw ? 'text' : 'password'}
                   name='password'
-                  placeholder='********'
+                  autoComplete='current-password'
                   value={form.password}
                   onChange={change}
                   required
-                  autoComplete='current-password'
                 />
                 <button
                   type='button'
                   onClick={() => setShowPw(!showPw)}
-                  className='absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition-colors p-1'
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  className='icon-btn absolute right-0 top-0'
                 >
                   {showPw ? <HiEyeSlash size={18} /> : <HiEye size={18} />}
                 </button>
               </div>
-            </div>
-
-            <Button
-              type='submit'
-              size='lg'
-              loading={loading}
-              className='mt-2 w-full justify-center'
-            >
-              {loading ? 'Signing in...' : 'Sign In'}
-            </Button>
-          </form>
-        </div>
-
-        <p className='text-center text-text-muted text-xs mt-6'>
-          Restricted access for portfolio admin only.
-        </p>
+            )}
+          </Field>
+          <Button type='submit' size='lg' loading={loading} className='mt-2'>
+            {loading ? 'Signing in…' : 'Sign in'}
+          </Button>
+        </form>
       </div>
-    </div>
+    </main>
   );
 }

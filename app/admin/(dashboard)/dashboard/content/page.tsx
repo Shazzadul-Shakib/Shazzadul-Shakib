@@ -1,22 +1,14 @@
 import type { Metadata } from 'next';
-import ContentManager from '@/components/admin/ContentManager';
+import PageHeader from '@/components/admin/PageHeader';
+import ContentManager from '@/components/admin/content/ContentManager';
 
-export const metadata: Metadata = {
-  title: 'Portfolio Content',
-};
+export const metadata: Metadata = { title: 'Portfolio content' };
 
-export default function PortfolioContentPage() {
+export default function Page() {
   return (
-    <div className='p-8'>
-      <div className='mb-8'>
-        <h1 className='text-2xl font-grotesk font-bold text-text-primary'>
-          Portfolio Content
-        </h1>
-        <p className='text-text-muted text-sm mt-1'>
-          Create, edit, and delete skills, projects, and experiences.
-        </p>
-      </div>
+    <>
+      <PageHeader title='Portfolio content' description='Skills, projects, experiences and the dev card.' />
       <ContentManager />
-    </div>
+    </>
   );
 }

@@ -23,3 +23,8 @@ export function readingTime(content: string): number {
   const words = content.replace(/<[^>]*>/g, "").split(/\s+/).length;
   return Math.ceil(words / wordsPerMinute);
 }
+
+export function isImageSrc(src?: string): src is string {
+  if (!src) return false;
+  return src.startsWith('/') || /^https?:\/\/[^/\s]+\.[^/\s]+\/\S+/.test(src);
+}

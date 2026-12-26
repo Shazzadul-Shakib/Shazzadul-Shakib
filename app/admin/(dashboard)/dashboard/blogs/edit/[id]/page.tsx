@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import BlogForm from '@/components/admin/BlogForm';
+import PageHeader from '@/components/admin/PageHeader';
 import { connectDB } from '@/lib/db';
 import Blog from '@/models/Blog';
 import type { Metadata } from 'next';
@@ -26,14 +27,9 @@ export default async function EditBlogPage({
   if (!blog) notFound();
 
   return (
-    <div className='p-8 max-w-4xl'>
-      <div className='mb-8'>
-        <h1 className='text-2xl font-grotesk font-bold text-text-primary'>
-          Edit Post
-        </h1>
-        <p className='text-text-muted text-sm mt-1 font-mono'>/{blog.slug}</p>
-      </div>
+    <>
+      <PageHeader title='Edit post' description={<span className='font-mono'>/{blog.slug}</span>} />
       <BlogForm mode='edit' initialData={blog} />
-    </div>
+    </>
   );
 }

@@ -1,104 +1,156 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import {
+  HiOutlineBriefcase,
+  HiOutlineCpuChip,
+  HiOutlineEnvelope,
+  HiOutlinePencilSquare,
+  HiOutlineRectangleStack,
+  HiPlus,
+} from 'react-icons/hi2';
 import { connectDB } from '@/lib/db';
 import Blog from '@/models/Blog';
 import Skill from '@/models/Skill';
 import Project from '@/models/Project';
 import Experience from '@/models/Experience';
 import Message from '@/models/Message';
+import PageHeader from '@/components/admin/PageHeader';
+import StatusPill from '@/components/admin/StatusPill';
+import { buttonStyles } from '@/components/ui/Button';
+import { formatDate } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Admin Dashboard' };
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
 
-async function getStats() {
+type Recent = { _id: string; createdAt: string; name?: string; title?: string; isRead?: boolean; published?: boolean };
+
+async function getOverview() {
   try {
     await connectDB();
-    const [blogs, skills, projects, experiences, messages] = await Promise.all([
+    const [blogs, drafts, skills, projects, experiences, messages, unread, posts, inbox, categories] = await Promise.all([
       Blog.countDocuments({}),
+      Blog.countDocuments({ published: false }),
       Skill.countDocuments({}),
       Project.countDocuments({}),
       Experience.countDocuments({}),
       Message.countDocuments({}),
+      Message.countDocuments({ isRead: false }),
+      Blog.find({}).sort({ createdAt: -1 }).limit(5).select('title published createdAt').lean(),
+      Message.find({}).sort({ createdAt: -1 }).limit(5).select('name isRead createdAt').lean(),
+      Skill.aggregate<{ _id: string; count: number }>([{ $group: { _id: '$category', count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
     ]);
-
-    return { blogs, skills, projects, experiences, messages };
+    return JSON.parse(
+      JSON.stringify({ ok: true, blogs, drafts, skills, projects, experiences, messages, unread, posts, inbox, categories }),
+    );
   } catch {
-    return { blogs: 0, skills: 0, projects: 0, experiences: 0, messages: 0 };
+    return { ok: false, blogs: 0, drafts: 0, skills: 0, projects: 0, experiences: 0, messages: 0, unread: 0, posts: [], inbox: [], categories: [] };
   }
 }
 
+function RecentList({ title, href, empty, rows }: { title: string; href: string; empty: string; rows: React.ReactNode[] }) {
+  return (
+    <section className='panel p-5'>
+      <div className='mb-3 flex items-center justify-between'>
+        <h2 className='font-semibold'>{title}</h2>
+        <Link href={href} className='link'>
+          View all
+        </Link>
+      </div>
+      {rows.length ? <ul className='divide-y divide-line'>{rows}</ul> : <p className='py-6 text-sm text-muted'>{empty}</p>}
+    </section>
+  );
+}
+
+const Row = ({ label, date, active, status }: { label: string; date: string; active: boolean; status: string }) => (
+  <li className='flex items-center gap-3 py-3'>
+    <span className='min-w-0 flex-1'>
+      <span className='block truncate text-sm font-medium'>{label}</span>
+      <span className='block text-xs text-muted'>{formatDate(date)}</span>
+    </span>
+    <StatusPill active={active}>{status}</StatusPill>
+  </li>
+);
+
 export default async function AdminDashboardPage() {
-  const stats = await getStats();
+  const data = await getOverview();
+  const root = '/admin/dashboard';
+
+  const tiles = [
+    { label: 'Posts', value: data.blogs, note: `${data.drafts} drafts`, href: 'blogs', Icon: HiOutlinePencilSquare },
+    { label: 'Messages', value: data.messages, note: `${data.unread} unread`, href: 'messages', Icon: HiOutlineEnvelope },
+    { label: 'Projects', value: data.projects, note: 'in portfolio', href: 'content', Icon: HiOutlineRectangleStack },
+    { label: 'Skills', value: data.skills, note: 'in tech stack', href: 'content', Icon: HiOutlineCpuChip },
+    { label: 'Experience', value: data.experiences, note: 'roles', href: 'content', Icon: HiOutlineBriefcase },
+  ];
+  const most = Math.max(1, ...data.categories.map((c: { count: number }) => c.count));
 
   return (
-    <div className='p-8'>
-      <div className='mb-8'>
-        <h1 className='text-3xl font-grotesk font-bold text-text-primary'>
-          Admin Dashboard
-        </h1>
-        <p className='text-text-muted mt-1'>
-          Manage your portfolio content from one place.
+    <>
+      <PageHeader
+        title='Overview'
+        description='What needs your attention across the portfolio.'
+        action={
+          <Link href={`${root}/blogs/new`} className={buttonStyles()}>
+            <HiPlus aria-hidden /> New post
+          </Link>
+        }
+      />
+      {!data.ok && (
+        <p role='alert' className='mb-4 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger'>
+          The database could not be reached, so these counts are not real.
         </p>
-      </div>
-
-      <div className='grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8'>
-        {[
-          { label: 'Blogs', value: stats.blogs },
-          { label: 'Skills', value: stats.skills },
-          { label: 'Projects', value: stats.projects },
-          { label: 'Experiences', value: stats.experiences },
-          { label: 'Messages', value: stats.messages },
-        ].map((card) => (
-          <div
-            key={card.label}
-            className='rounded-2xl border border-border-glass bg-white/[0.03] p-5'
-          >
-            <p className='text-text-muted text-xs uppercase tracking-wider'>
-              {card.label}
-            </p>
-            <p className='text-3xl font-grotesk font-bold text-text-primary mt-2'>
-              {card.value}
-            </p>
-          </div>
+      )}
+      <ul className='grid grid-cols-2 gap-3 lg:grid-cols-5'>
+        {tiles.map(({ label, value, note, href, Icon }) => (
+          <li key={label}>
+            <Link href={`${root}/${href}`} className='panel spot flex h-full flex-col gap-3 p-4'>
+              <span className='icon-tile'>
+                <Icon aria-hidden />
+              </span>
+              <span className='font-mono text-3xl font-semibold tabular-nums'>{value}</span>
+              <span className='text-sm'>
+                {label} <span className='block text-xs text-muted'>{note}</span>
+              </span>
+            </Link>
+          </li>
         ))}
+      </ul>
+
+      <div className='mt-4 grid gap-4 lg:grid-cols-2'>
+        <RecentList
+          title='Latest messages'
+          href={`${root}/messages`}
+          empty='No messages yet.'
+          rows={data.inbox.map((m: Recent) => (
+            <Row key={m._id} label={m.name!} date={m.createdAt} active={!m.isRead} status={m.isRead ? 'Read' : 'Unread'} />
+          ))}
+        />
+        <RecentList
+          title='Latest posts'
+          href={`${root}/blogs`}
+          empty='No posts yet.'
+          rows={data.posts.map((p: Recent) => (
+            <Row key={p._id} label={p.title!} date={p.createdAt} active={p.published!} status={p.published ? 'Published' : 'Draft'} />
+          ))}
+        />
       </div>
 
-      <div className='grid md:grid-cols-3 gap-6'>
-        <Link
-          href='/admin/dashboard/blogs'
-          className='rounded-2xl border border-border-glass bg-white/[0.03] p-6 hover:border-accent-violet/40 transition-all'
-        >
-          <h2 className='text-xl font-grotesk font-semibold text-text-primary'>
-            Manage Blogs
-          </h2>
-          <p className='text-text-muted text-sm mt-2'>
-            Create, update, publish or remove blog posts.
-          </p>
-        </Link>
-        <Link
-          href='/admin/dashboard/content'
-          className='rounded-2xl border border-border-glass bg-white/[0.03] p-6 hover:border-accent-cyan/40 transition-all'
-        >
-          <h2 className='text-xl font-grotesk font-semibold text-text-primary'>
-            Manage Portfolio Content
-          </h2>
-          <p className='text-text-muted text-sm mt-2'>
-            CRUD skills, projects, and experiences shown on your homepage.
-          </p>
-        </Link>
-        <Link
-          href='/admin/dashboard/messages'
-          className='rounded-2xl border border-border-glass bg-white/[0.03] p-6 hover:border-accent-violet/40 transition-all'
-        >
-          <h2 className='text-xl font-grotesk font-semibold text-text-primary'>
-            Manage Messages
-          </h2>
-          <p className='text-text-muted text-sm mt-2'>
-            Read incoming contact messages, mark read/unread, and delete them.
-          </p>
-        </Link>
-      </div>
-    </div>
+      {data.categories.length > 0 && (
+        <section className='panel mt-4 p-5'>
+          <h2 className='mb-4 font-semibold'>Skills by category</h2>
+          <ul className='flex flex-col gap-3'>
+            {data.categories.map((c: { _id: string; count: number }) => (
+              <li key={c._id} className='grid grid-cols-[6rem_1fr_2rem] items-center gap-3 text-sm'>
+                <span className='text-muted'>{c._id}</span>
+                <span className='h-2 rounded-full bg-raised'>
+                  <span className='block h-full rounded-full bg-gradient-to-r from-accent to-cyan' style={{ width: `${(c.count / most) * 100}%` }} />
+                </span>
+                <span className='text-right font-mono tabular-nums'>{c.count}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

@@ -1,147 +1,85 @@
 'use client';
+import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import Image from 'next/image';
-import { useState } from 'react';
 import {
-  HiHome,
-  HiSquares2X2,
-  HiPencilSquare,
   HiArrowLeftOnRectangle,
-  HiGlobeAlt,
-  HiEnvelope,
-  HiCog6Tooth,
   HiBars3,
+  HiCog6Tooth,
+  HiEnvelope,
+  HiGlobeAlt,
+  HiHome,
+  HiPencilSquare,
+  HiSquares2X2,
   HiXMark,
 } from 'react-icons/hi2';
+import { cn } from '@/lib/utils';
 
-const menuItems = [
-  { label: 'Dashboard', href: '/admin/dashboard', Icon: HiHome },
-  { label: 'Blogs', href: '/admin/dashboard/blogs', Icon: HiPencilSquare },
-  { label: 'Messages', href: '/admin/dashboard/messages', Icon: HiEnvelope },
-  {
-    label: 'Portfolio Content',
-    href: '/admin/dashboard/content',
-    Icon: HiSquares2X2,
-  },
-  {
-    label: 'Site Settings',
-    href: '/admin/dashboard/settings',
-    Icon: HiCog6Tooth,
-  },
-  { label: 'Visit Site', href: '/', Icon: HiGlobeAlt },
+const ROOT = '/admin/dashboard';
+
+const menu = [
+  { label: 'Overview', href: ROOT, Icon: HiHome },
+  { label: 'Blogs', href: `${ROOT}/blogs`, Icon: HiPencilSquare },
+  { label: 'Messages', href: `${ROOT}/messages`, Icon: HiEnvelope },
+  { label: 'Content', href: `${ROOT}/content`, Icon: HiSquares2X2 },
+  { label: 'Settings', href: `${ROOT}/settings`, Icon: HiCog6Tooth },
 ];
 
-export default function DashboardSidebar() {
-  const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
+const itemClass = 'flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors';
+const idleClass = 'text-muted hover:bg-raised hover:text-fg';
 
-  const closeMenu = () => setIsOpen(false);
+export default function DashboardSidebar({ unread }: { unread: number }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const isActive = (href: string) => (href === ROOT ? pathname === href : pathname.startsWith(href));
 
   return (
-    <>
-      {/* Mobile Top Bar */}
-      <div className='lg:hidden fixed top-0 left-0 right-0 h-16 bg-surface border-b border-border-glass z-40 flex items-center justify-between px-4'>
-        <div className='flex items-center gap-3'>
-          <div className='relative w-8 h-8'>
-            <Image
-              src='/logoW.png'
-              fill
-              alt='Logo'
-              className='object-contain'
-            />
-          </div>
-          <p className='text-text-primary font-grotesk font-bold text-sm'>
-            Admin
-          </p>
-        </div>
+    <aside className='shrink-0 border-b border-line bg-panel/90 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:flex-col lg:border-b-0 lg:border-r'>
+      <div className='flex h-16 items-center justify-between px-4 lg:px-5'>
+        <p className='flex items-center gap-2.5 font-semibold'>
+          <Image src='/logoW.png' width={28} height={28} alt='' /> Admin
+        </p>
         <button
-          onClick={() => setIsOpen(!isOpen)}
-          className='p-2 text-text-muted hover:text-text-primary bg-white/5 rounded-lg'
+          type='button'
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          className='icon-btn lg:hidden'
         >
-          {isOpen ? <HiXMark size={24} /> : <HiBars3 size={24} />}
+          {open ? <HiXMark size={22} /> : <HiBars3 size={22} />}
         </button>
       </div>
 
-      {/* Backdrop */}
-      {isOpen && (
-        <div
-          className='fixed inset-0 bg-deep/80 backdrop-blur-sm z-40 lg:hidden'
-          onClick={closeMenu}
-        />
-      )}
-
-      {/* Sidebar Drawer */}
-      <aside
-        className={`fixed lg:sticky top-0 left-0 h-screen w-64 bg-surface border-r border-border-glass z-50 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        {/* Logo (Desktop) */}
-        <div className='hidden lg:flex p-6 border-b border-border-glass items-center gap-3'>
-          <div className='relative w-8 h-8'>
-            <Image
-              src='/logoW.png'
-              fill
-              alt='Logo'
-              className='object-contain'
-            />
-          </div>
-          <div>
-            <p className='text-text-primary font-grotesk font-bold text-sm'>
-              Admin
-            </p>
-            <p className='text-text-muted text-xs'>Blog Dashboard</p>
-          </div>
-        </div>
-
-        {/* Logo (Mobile Header inside drawer) */}
-        <div className='lg:hidden p-6 border-b border-border-glass flex items-center justify-between'>
-          <p className='text-text-primary font-grotesk font-bold text-sm'>
-            Blog Dashboard
-          </p>
-          <button
-            onClick={closeMenu}
-            className='p-1 text-text-muted hover:text-text-primary bg-white/5 rounded-lg'
-          >
-            <HiXMark size={20} />
-          </button>
-        </div>
-
-        {/* Nav */}
-        <nav className='flex-1 p-4 flex flex-col gap-1 overflow-y-auto'>
-          {menuItems.map(({ label, href, Icon }) => {
-            const isActive = pathname === href;
-            return (
-              <Link
-                key={label}
-                href={href}
-                onClick={closeMenu}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                  isActive
-                    ? 'bg-accent-violet/10 text-accent-violet'
-                    : 'text-text-muted hover:text-text-primary hover:bg-white/5'
-                }`}
-              >
-                <Icon size={18} />
-                {label}
-              </Link>
-            );
-          })}
+      <div className={cn('flex-1 flex-col justify-between gap-4 p-3 lg:flex', open ? 'flex' : 'hidden')}>
+        <nav aria-label='Admin' className='flex flex-col gap-1'>
+          {menu.map(({ label, href, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              aria-current={isActive(href) ? 'page' : undefined}
+              className={cn(itemClass, isActive(href) ? 'bg-accent/15 text-fg' : idleClass)}
+            >
+              <Icon size={18} aria-hidden /> {label}
+              {label === 'Messages' && unread > 0 && (
+                <span className='ml-auto rounded-full bg-cyan px-2 py-0.5 text-xs font-semibold text-ink'>
+                  {unread}
+                </span>
+              )}
+            </Link>
+          ))}
         </nav>
-
-        {/* Logout */}
-        <div className='p-4 border-t border-border-glass'>
-          <button
-            onClick={() => signOut({ callbackUrl: '/' })}
-            className='w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-text-muted hover:text-accent-cyan hover:bg-accent-cyan/10 transition-all'
-          >
-            <HiArrowLeftOnRectangle size={18} />
-            Sign Out
+        <div className='flex flex-col gap-1 border-t border-line pt-3'>
+          <Link href='/' className={cn(itemClass, idleClass)}>
+            <HiGlobeAlt size={18} aria-hidden /> Visit site
+          </Link>
+          <button type='button' onClick={() => signOut({ callbackUrl: '/' })} className={cn(itemClass, idleClass)}>
+            <HiArrowLeftOnRectangle size={18} aria-hidden /> Sign out
           </button>
         </div>
-      </aside>
-    </>
+      </div>
+    </aside>
   );
 }

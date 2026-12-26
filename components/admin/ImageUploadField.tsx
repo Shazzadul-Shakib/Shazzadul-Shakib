@@ -2,7 +2,10 @@
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
-import { FaSpinner, FaUpload } from 'react-icons/fa';
+import { FaUpload } from 'react-icons/fa';
+import Button from '@/components/ui/Button';
+import Field from '@/components/ui/Field';
+import { isImageSrc } from '@/lib/utils';
 import { uploadImageToCloudinary, ImageUploadError } from '@/lib/uploadImage';
 
 interface ImageUploadFieldProps {
@@ -20,10 +23,6 @@ export default function ImageUploadField({
 }: ImageUploadFieldProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-
-  const inputClass = `w-full bg-white/[0.03] border rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted/50 focus:outline-none focus:border-accent-violet/60 transition-all duration-200 text-sm ${
-    error ? 'border-red-400/80 focus:border-red-300' : 'border-border-glass'
-  }`;
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -43,56 +42,43 @@ export default function ImageUploadField({
   };
 
   return (
-    <div className='flex flex-col gap-1.5'>
-      <label className='text-sm font-medium text-text-muted'>{label}</label>
-
-      <div className='flex items-center gap-3'>
-        {value ? (
-          <div className='relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border-glass bg-white/[0.03]'>
-            <Image
-              src={value}
-              alt='Preview'
-              fill
-              sizes='64px'
-              className='object-cover'
-            />
-          </div>
-        ) : null}
-
-        <button
-          type='button'
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading}
-          className='flex items-center gap-2 px-4 py-3 rounded-xl border border-border-glass bg-white/[0.03] text-sm text-text-muted hover:text-text-primary hover:border-accent-violet/60 transition-all duration-200 disabled:opacity-60'
-        >
-          {uploading ? (
-            <FaSpinner className='animate-spin' />
-          ) : (
-            <FaUpload />
+    <Field label={label} error={error}>
+      {(props) => (
+        <div className='flex flex-col gap-2'>
+          {isImageSrc(value) && (
+            <div className='relative aspect-[16/9] w-full max-w-xs overflow-hidden rounded-md border border-line'>
+              <Image src={value} alt='Preview' fill sizes='320px' className='object-cover' />
+            </div>
           )}
-          {uploading ? 'Uploading...' : value ? 'Replace image' : 'Upload image'}
-        </button>
-
-        <input
-          ref={fileInputRef}
-          type='file'
-          accept='image/*'
-          hidden
-          onChange={(e) => {
-            void handleFile(e.target.files?.[0]);
-            e.target.value = '';
-          }}
-        />
-      </div>
-
-      <input
-        className={inputClass}
-        placeholder='Or paste an image URL'
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        type='url'
-      />
-      {error ? <p className='text-xs text-red-300'>{error}</p> : null}
-    </div>
+          <Button
+            type='button'
+            variant='secondary'
+            loading={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className='self-start'
+          >
+            {!uploading && <FaUpload aria-hidden />}
+            {uploading ? 'Uploading…' : value ? 'Replace image' : 'Upload image'}
+          </Button>
+          <input
+            ref={fileInputRef}
+            type='file'
+            accept='image/*'
+            hidden
+            onChange={(e) => {
+              void handleFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+          <input
+            {...props}
+            type='url'
+            placeholder='Or paste an image URL'
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        </div>
+      )}
+    </Field>
   );
 }

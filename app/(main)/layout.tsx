@@ -15,7 +15,7 @@ export default async function MainLayout({
   return (
     <>
       <Navbar resumeUrl={resumeUrl} />
-      <main>{children}</main>
+      <main className='pt-16'>{children}</main>
       <Footer />
     </>
   );

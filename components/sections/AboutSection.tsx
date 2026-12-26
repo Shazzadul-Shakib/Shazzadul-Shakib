@@ -1,107 +1,52 @@
-import SectionHeading from '@/components/ui/SectionHeading';
-import GlassCard from '@/components/ui/GlassCard';
-import AnimateOnScroll from '@/components/ui/AnimateOnScroll';
+import { HiOutlineAcademicCap, HiOutlineCodeBracket, HiOutlineCpuChip, HiOutlineMapPin, HiOutlinePuzzlePiece, HiOutlineUserGroup } from 'react-icons/hi2';
+import Section from '@/components/ui/Section';
+import CopyButton from '@/components/ui/CopyButton';
 import { siteConfig } from '@/utils/constants';
-import { getAboutStats } from '@/lib/aboutStats';
 
-export default async function AboutSection() {
-  const aboutStats = await getAboutStats();
+const strengths = [
+  { label: 'Problem Solving', Icon: HiOutlinePuzzlePiece },
+  { label: 'Clean Code', Icon: HiOutlineCodeBracket },
+  { label: 'System Design', Icon: HiOutlineCpuChip },
+  { label: 'Team Collaboration', Icon: HiOutlineUserGroup },
+  { label: 'Fast Learner', Icon: HiOutlineAcademicCap },
+];
 
+export default function AboutSection() {
   return (
-    <section
-      id='about'
-      className='py-20 sm:py-24 lg:py-28 px-5 sm:px-6 lg:px-8'
-    >
-      <div className='max-w-7xl mx-auto'>
-        <AnimateOnScroll direction='up'>
-          <SectionHeading
-            number='01 / About'
-            title='Who I Am'
-            subtitle='A little bit about me and my journey as a developer.'
-          />
-        </AnimateOnScroll>
+    <Section id='about' title='About me'>
+      <div className='reveal grid gap-4 lg:grid-cols-3'>
+        <div className='panel spot space-y-5 p-6 leading-relaxed text-muted sm:p-9 lg:col-span-2 lg:row-span-2'>
+          <p className='text-2xl leading-snug text-fg sm:text-3xl'>
+            I&apos;m {siteConfig.name}, a Full-Stack Developer with a strong commitment to building
+            modern, scalable web applications.
+          </p>
+          <p>
+            I specialize in the MERN stack and PostgreSQL. My approach combines elegant front-end
+            experiences with efficient, secure back-end logic. I&apos;m always excited to embrace new
+            technologies and deliver impactful solutions that make a real difference.
+          </p>
+          <p>When not coding, I&apos;m studying how to escape infinite bug loops.</p>
+        </div>
 
-        <div className='grid lg:grid-cols-2 gap-10 lg:gap-14 items-center'>
-          {/* Text Content */}
-          <AnimateOnScroll direction='up' delay={100}>
-            <div className='space-y-5 sm:space-y-6'>
-              <p className='text-text-muted text-lg leading-relaxed'>
-                I&apos;m{' '}
-                <span className='text-text-primary font-semibold'>
-                  {siteConfig.name}
-                </span>
-                , a passionate{' '}
-                <span className='text-accent-violet font-semibold'>
-                  Full-Stack Developer
-                </span>{' '}
-                with a strong commitment to building modern, scalable web
-                applications. I specialize in the{' '}
-                <span className='text-accent-cyan font-semibold'>
-                  MERN stack
-                </span>{' '}
-                and{' '}
-                <span className='text-accent-violet font-semibold'>
-                  PostgreSQL
-                </span>
-                .
-              </p>
-              <p className='text-text-muted text-lg leading-relaxed'>
-                My approach combines elegant front-end experiences with
-                efficient, secure back-end logic. I&apos;m always excited to
-                embrace new technologies and deliver impactful solutions that
-                make a real difference.
-              </p>
-              <p className='text-text-muted text-lg leading-relaxed'>
-                When not coding, I&apos;m studying how to escape infinite bug
-                loops.{' '}
-                <span className='text-accent-cyan font-semibold'>
-                  Actually for hire.
-                </span>
-              </p>
+        <ul className='panel spot flex flex-col gap-3 p-6'>
+          {strengths.map(({ label, Icon }) => (
+            <li key={label} className='flex items-center gap-3 text-sm font-medium'>
+              <span className='icon-tile !h-9 !w-9 !text-base'>
+                <Icon aria-hidden />
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
 
-              <div className='flex flex-wrap gap-3 pt-2'>
-                {[
-                  'Problem Solving',
-                  'Clean Code',
-                  'System Design',
-                  'Team Collaboration',
-                  'Fast Learner',
-                ].map((trait) => (
-                  <span
-                    key={trait}
-                    className='px-3 py-1.5 text-xs font-medium rounded-full bg-accent-violet/10 text-accent-violet border border-accent-violet/20'
-                  >
-                    {trait}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </AnimateOnScroll>
-
-          {/* Stats Grid */}
-          <div className='grid grid-cols-2 gap-3 sm:gap-4'>
-            {aboutStats.map((stat, i) => (
-              <AnimateOnScroll
-                key={stat.label}
-                delay={200 + i * 100}
-                direction='up'
-              >
-                <GlassCard
-                  hover
-                  className='p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-2'
-                >
-                  <span className='text-5xl font-grotesk font-black gradient-text'>
-                    {stat.value}
-                  </span>
-                  <span className='text-text-muted text-sm font-medium'>
-                    {stat.label}
-                  </span>
-                </GlassCard>
-              </AnimateOnScroll>
-            ))}
-          </div>
+        <div className='panel spot flex flex-col items-start gap-3 p-6'>
+          <p className='flex items-center gap-2 text-sm text-muted'>
+            <HiOutlineMapPin aria-hidden className='text-cyan' /> Based in Bangladesh
+          </p>
+          <p className='break-all font-mono text-sm'>{siteConfig.email}</p>
+          <CopyButton value={siteConfig.email} label='Copy email' />
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

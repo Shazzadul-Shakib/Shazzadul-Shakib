@@ -1,182 +1,85 @@
-import { socialLinks } from '@/utils/constants';
-import Button from '@/components/ui/Button';
-import { HiArrowLongRight, HiArrowDown } from 'react-icons/hi2';
-import { connectDB } from '@/lib/db';
-import DevInfo from '@/models/DevInfo';
+import { HiArrowUpRight, HiArrowDownTray } from 'react-icons/hi2';
+import { buttonStyles } from '@/components/ui/Button';
+import SocialLinks from '@/components/ui/SocialLinks';
+import SkillIcon from '@/components/ui/SkillIcon';
+import DevCard from './DevCard';
+import { getDevInfo, getSkillGroups } from '@/lib/queries';
+import { getAboutStats } from '@/lib/aboutStats';
 import { getResumeUrl } from '@/lib/siteSettings';
-import HeroRoleTyper from '@/components/sections/HeroRoleTyper';
-import DevCard, { DevCardItem } from '@/components/sections/DevCard';
+import { siteConfig } from '@/utils/constants';
 
-const fallbackDevCardItems: DevCardItem[] = [
-  { _id: 'name', key: 'name', value: 'Shakib', valueType: 'string' },
-  {
-    _id: 'stack',
-    key: 'stack',
-    value: "Mostly MERN, but doesn't matter",
-    valueType: 'string',
-  },
-  { _id: 'available', key: 'available', value: 'true', valueType: 'raw' },
-  { _id: 'coffee', key: 'coffee', value: 'Infinity', valueType: 'raw' },
-  { _id: 'Games', key: 'Games', value: 'PUBG', valueType: 'raw' },
-  {
-    _id: 'Sports',
-    key: 'Sports',
-    value: "Any, just let's go",
-    valueType: 'raw',
-  },
-];
-
-async function getDevCardItems(): Promise<DevCardItem[]> {
-  try {
-    await connectDB();
-    const docs = await DevInfo.find({ visible: true })
-      .sort({ order: 1, createdAt: 1 })
-      .select('key value valueType')
-      .lean();
-    return docs.length ? JSON.parse(JSON.stringify(docs)) : fallbackDevCardItems;
-  } catch {
-    return fallbackDevCardItems;
-  }
-}
+const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as React.CSSProperties;
 
 export default async function HeroSection() {
-  const [devCardItems, resumeUrl] = await Promise.all([
-    getDevCardItems(),
+  const [devInfo, resumeUrl, stats, groups] = await Promise.all([
+    getDevInfo(),
     getResumeUrl(),
+    getAboutStats(),
+    getSkillGroups(),
   ]);
+  const skills = groups.flatMap((g) => g.skills);
 
   return (
-    <section
-      id='hero'
-      className='relative min-h-screen flex items-center overflow-hidden'
-    >
-      {/* Animated background blobs */}
-      <div className='absolute inset-0 overflow-hidden pointer-events-none'>
-        <div
-          className='blob absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-accent-violet animate-float-blob'
-          style={{ animationDuration: '15s' }}
-        />
-        <div
-          className='blob absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-accent-cyan animate-float-blob'
-          style={{ animationDelay: '-5s', animationDuration: '18s' }}
-        />
-        <div
-          className='blob absolute top-1/2 left-1/2 w-[350px] h-[350px] bg-accent-violet animate-float-blob'
-          style={{ animationDelay: '-10s', animationDuration: '20s' }}
-        />
-      </div>
-
-      {/* Noise overlay */}
-      <div className="absolute inset-0 opacity-[0.02] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjkiIG51bU9jdGF2ZXM9IjQiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbikiIG9wYWNpdHk9IjEiLz48L3N2Zz4=')] pointer-events-none" />
-
-      {/* Fixed social sidebar */}
-      <div className='hidden lg:flex flex-col items-center gap-4 fixed left-8 top-1/2 -translate-y-1/2 z-40'>
-        <div className='w-px h-20 bg-gradient-to-b from-transparent to-border-glass' />
-        {socialLinks.map(({ href, Icon, label }) => (
-          <a
-            key={label}
-            href={href}
-            target='_blank'
-            rel='noopener noreferrer'
-            aria-label={label}
-            className='p-2 text-text-muted hover:text-accent-cyan hover:scale-125 transition-all duration-200'
-          >
-            <Icon size={18} />
-          </a>
-        ))}
-        <div className='w-px h-20 bg-gradient-to-t from-transparent to-border-glass' />
-      </div>
-
-      {/* Main content */}
-      <div className='relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-16 py-24'>
-        <div className='flex flex-col lg:flex-row gap-16 items-center justify-between'>
-          {/* Text content */}
-          <div className='flex-1 max-w-2xl'>
-            <div className='animate-fade-up' style={{ animationDelay: '0ms' }}>
-              <span className='font-mono text-accent-cyan text-sm tracking-[0.2em] uppercase mb-6 block'>
-                This is
-              </span>
-            </div>
-
-            <h1
-              className='animate-fade-up text-4xl sm:text-5xl lg:text-7xl font-grotesk font-black leading-[1.05] mb-4'
-              style={{ animationDelay: '100ms' }}
-            >
-              <span className='gradient-text'>Shazzadul</span>
-              <br />
-              <span className='text-text-primary'>Islam Shakib</span>
-            </h1>
-
-            <HeroRoleTyper />
-
-            <p
-              className='animate-fade-up text-text-muted text-base sm:text-lg leading-relaxed max-w-xl mb-10'
-              style={{ animationDelay: '300ms' }}
-            >
-              Passionate{' '}
-              <span className='text-accent-violet font-semibold'>
-                Full-Stack Developer
-              </span>{' '}
-              specializing in{' '}
-              <span className='text-accent-cyan font-semibold'>MERN stack</span>{' '}
-              but{' '}
-              <span className='text-accent-violet font-semibold'>
-                Stack doesn't matter to me
-              </span>
-              . Love to see the solution of a problem in visual.
-            </p>
-
-            <div
-              className='animate-fade-up flex flex-wrap gap-4'
-              style={{ animationDelay: '400ms' }}
-            >
-              <a
-                href={resumeUrl}
-                target='_blank'
-                rel='noopener noreferrer'
-              >
-                <Button size='lg'>
-                  View Resume <HiArrowLongRight className='text-lg' />
-                </Button>
-              </a>
-              <a href='#projects'>
-                <Button variant='outline' size='lg'>
-                  See My Work
-                </Button>
-              </a>
-            </div>
-
-            {/* Mobile socials */}
-            <div
-              className='animate-fade-up flex gap-3 mt-8 lg:hidden'
-              style={{ animationDelay: '500ms' }}
-            >
-              {socialLinks.map(({ href, Icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  aria-label={label}
-                  className='p-3 rounded-xl bg-white/5 border border-border-glass text-text-muted hover:text-accent-cyan hover:border-accent-cyan/30 transition-all'
-                >
-                  <Icon size={18} />
-                </a>
-              ))}
-            </div>
+    <section id='hero' className='pt-12 sm:pt-20'>
+      <div className='shell grid items-center gap-12 lg:grid-cols-12'>
+        <div className='lg:col-span-7'>
+          <p className='rise mb-6 inline-flex items-center gap-2.5 rounded-full border border-cyan/30 bg-cyan/10 px-4 py-1.5 text-sm text-cyan'>
+            <span className='relative flex h-2 w-2'>
+              <span className='absolute h-full w-full animate-ping rounded-full bg-cyan motion-reduce:hidden' />
+              <span className='relative h-2 w-2 rounded-full bg-cyan' />
+            </span>
+            Actually for hire
+          </p>
+          <h1 className='rise text-5xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-7xl lg:text-[5rem]' style={delay(60)}>
+            Shazzadul Islam Shakib
+          </h1>
+          <p className='rise mt-5 font-mono text-xl text-accent-bright sm:text-2xl' style={delay(120)}>
+            {siteConfig.role}
+          </p>
+          <p className='rise mt-5 max-w-xl text-lg leading-relaxed text-muted' style={delay(180)}>
+            Specializing in the MERN stack, but the stack doesn&apos;t matter to me. Love to see the
+            solution of a problem in visual.
+          </p>
+          <div className='rise mt-9 flex flex-wrap items-center gap-3' style={delay(240)}>
+            <a href={resumeUrl} target='_blank' rel='noopener noreferrer' className={buttonStyles('primary', 'lg')}>
+              <HiArrowDownTray aria-hidden /> View resume
+            </a>
+            <a href='#projects' className={buttonStyles('secondary', 'lg')}>
+              See my work <HiArrowUpRight aria-hidden />
+            </a>
+            <SocialLinks className='sm:ml-3' />
           </div>
-
-          {/* Code card decoration */}
-          <DevCard items={devCardItems} />
+        </div>
+        <div className='lg:col-span-5'>
+          <DevCard items={devInfo} />
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div className='absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce'>
-        <span className='text-text-muted text-xs font-mono tracking-widest uppercase'>
-          scroll
-        </span>
-        <HiArrowDown className='text-accent-violet text-lg' />
+      <dl className='shell mt-14 grid grid-cols-2 gap-3 lg:grid-cols-4'>
+        {stats.map((stat) => (
+          <div key={stat.label} className='panel spot flex flex-col-reverse gap-1 p-5'>
+            <dt className='text-sm text-muted'>{stat.label}</dt>
+            <dd className='font-mono text-3xl font-semibold tabular-nums'>{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {/* The list is doubled so the loop has no seam; the copy is hidden from readers. */}
+      <div className='mt-14 overflow-hidden border-y border-line bg-panel/50 py-4 motion-reduce:overflow-x-auto'>
+        <div className='marquee flex w-max'>
+          {[false, true].map((copy) => (
+            <ul key={String(copy)} aria-hidden={copy || undefined} className='flex shrink-0'>
+              {skills.map((skill) => (
+                <li key={skill} className='flex items-center gap-2 px-6 text-sm text-muted'>
+                  <span className='text-lg text-accent-bright'>
+                    <SkillIcon name={skill} />
+                  </span>
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
       </div>
     </section>
   );

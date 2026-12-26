@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { spaceGrotesk, inter } from '@/app/ui/font';
+import { sans, mono } from '@/app/ui/font';
 import './globals.css';
+import Spotlight from '@/components/ui/Spotlight';
 import { Toaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {
@@ -33,26 +34,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang='en' className={`${spaceGrotesk.variable} ${inter.variable}`}>
-      <body className='font-inter bg-deep text-text-primary antialiased'>
+    <html lang='en' className={`${sans.variable} ${mono.variable}`}>
+      <body>
+        <div className='backdrop' aria-hidden />
+        <Spotlight />
         {children}
         <Toaster
           position='top-center'
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#071A2F',
-              color: '#EAF4FF',
-              border: '1px solid rgba(139,211,255,0.28)',
+              background: '#181c33',
+              color: '#eef0ff',
+              border: '1px solid rgb(150 160 255 / 0.3)',
               borderRadius: '12px',
               fontSize: '14px',
             },
             success: {
-              iconTheme: { primary: '#8BD3FF', secondary: '#EAF4FF' },
+              iconTheme: { primary: '#3fe0d0', secondary: '#070914' },
             },
-            error: {
-              iconTheme: { primary: '#2F7FD1', secondary: '#EAF4FF' },
-            },
+            error: { iconTheme: { primary: '#ff8ea0', secondary: '#070914' } },
           }}
         />
       </body>

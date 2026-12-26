@@ -1,42 +1,48 @@
-export interface DevCardItem {
-  _id: string;
-  key: string;
-  value: string;
-  valueType: 'string' | 'raw';
-}
+import type { DevInfoItem } from '@/lib/types';
 
-export default function DevCard({ items }: { items: DevCardItem[] }) {
+const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as React.CSSProperties;
+
+/** The hero's signature: live, admin-edited facts shown in an editor window. */
+export default function DevCard({ items }: { items: DevInfoItem[] }) {
+  const lines: React.ReactNode[] = [
+    <>
+      <span className='text-accent'>const</span> <span className='text-cyan'>developer</span> = {'{'}
+    </>,
+    ...items.map((item) => (
+      <>
+        {'  '}
+        <span className='text-accent-bright'>{item.key}</span>:{' '}
+        <span className={item.valueType === 'string' ? 'text-cyan' : 'text-[#ffc778]'}>
+          {item.valueType === 'string' ? `'${item.value}'` : item.value}
+        </span>
+        ,
+      </>
+    )),
+    <>{'}'};</>,
+  ];
+
   return (
-    <div className='hidden lg:block flex-shrink-0 animate-float'>
-      <div className='relative'>
-        <div className='absolute -inset-4 bg-gradient-to-r from-accent-violet/20 to-accent-cyan/20 rounded-3xl blur-xl' />
-        <div className='relative bg-surface border border-border-glass rounded-2xl p-6 font-mono text-sm leading-7 min-w-[260px] shadow-2xl'>
-          <div className='flex items-center gap-2 mb-4'>
-            <div className='w-3 h-3 rounded-full bg-accent-violet/70' />
-            <div className='w-3 h-3 rounded-full bg-accent-cyan/70' />
-            <div className='w-3 h-3 rounded-full bg-text-primary/70' />
-            <span className='text-text-muted text-xs ml-2'>developer.ts</span>
-          </div>
-          <div className='text-text-muted'>
-            <span className='text-accent-violet'>const</span>{' '}
-            <span className='text-accent-cyan'>dev</span>{' '}
-            <span className='text-text-primary'>= {'{'}</span>
-          </div>
-          {items.map((item) => (
-            <div className='ml-4' key={item._id}>
-              <span className='text-accent-violet'>{item.key}</span>
-              <span className='text-text-primary'>: </span>
-              {item.valueType === 'string' ? (
-                <span className='text-accent-cyan'>&apos;{item.value}&apos;</span>
-              ) : (
-                <span className='text-orange-400'>{item.value}</span>
-              )}
-              <span className='text-text-primary'>,</span>
-            </div>
-          ))}
-          <div className='text-text-primary'>{'}'}</div>
-        </div>
-      </div>
-    </div>
+    <figure className='panel rise overflow-hidden !bg-panel' style={delay(200)}>
+      <figcaption className='flex items-center gap-2 border-b border-line px-4 py-3'>
+        {['bg-danger', 'bg-[#ffc778]', 'bg-cyan'].map((color) => (
+          <span key={color} className={`h-3 w-3 rounded-full ${color}`} />
+        ))}
+        <span className='ml-3 rounded-md bg-raised px-2.5 py-1 font-mono text-xs'>developer.ts</span>
+      </figcaption>
+      <ol className='py-4 font-mono text-[13px] leading-7'>
+        {lines.map((line, i) => (
+          <li key={i} className='rise grid grid-cols-[3rem_1fr] pr-4' style={delay(350 + i * 70)}>
+            <span aria-hidden className='select-none pr-4 text-right text-muted/50'>
+              {i + 1}
+            </span>
+            <code className='whitespace-pre-wrap break-words'>{line}</code>
+          </li>
+        ))}
+      </ol>
+      <p className='flex justify-between border-t border-line px-4 py-2 font-mono text-[11px] text-muted'>
+        <span>TypeScript</span>
+        <span>UTF-8</span>
+      </p>
+    </figure>
   );
 }

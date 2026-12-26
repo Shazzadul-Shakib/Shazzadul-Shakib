@@ -3,9 +3,13 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Button from '@/components/ui/Button';
+import Field from '@/components/ui/Field';
+import { errorMessage } from '@/lib/apiErrors';
 import ImageUploadField from '@/components/admin/ImageUploadField';
 import toast from 'react-hot-toast';
-import { slugify } from '@/lib/utils';
+import { isImageSrc, readingTime, slugify } from '@/lib/utils';
+import Article from '@/components/blog/Article';
+import { Chips } from '@/components/ui/Filters';
 
 const RichTextEditor = dynamic(() => import('./RichTextEditor'), {
   ssr: false,
@@ -21,6 +25,7 @@ interface BlogFormProps {
     tags?: string[];
     coverImage?: string;
     published?: boolean;
+    createdAt?: string;
   };
   mode: 'create' | 'edit';
 }
@@ -28,6 +33,7 @@ interface BlogFormProps {
 export default function BlogForm({ initialData, mode }: BlogFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [view, setView] = useState('write');
   const [form, setForm] = useState({
     title: initialData?.title || '',
     slug: initialData?.slug || '',
@@ -75,7 +81,7 @@ export default function BlogForm({ initialData, mode }: BlogFormProps) {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(JSON.stringify(data.error));
+      if (!res.ok) throw new Error(errorMessage(data.error));
 
       toast.success(mode === 'create' ? 'Blog created!' : 'Blog updated!');
       router.push('/admin/dashboard/blogs');
@@ -87,136 +93,90 @@ export default function BlogForm({ initialData, mode }: BlogFormProps) {
     }
   };
 
-  const inputClass =
-    'w-full bg-white/[0.03] border border-border-glass rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted/50 focus:outline-none focus:border-accent-violet/60 transition-all duration-200 text-sm';
+  const submitLabel =
+    mode === 'create'
+      ? form.published ? 'Publish post' : 'Save draft'
+      : form.published ? 'Update and publish' : 'Save as draft';
 
   return (
-    <form onSubmit={handleSubmit} className='flex flex-col gap-6'>
-      {/* Title */}
-      <div className='flex flex-col gap-1.5'>
-        <label className='text-sm font-medium text-text-muted'>Title *</label>
-        <input
-          className={inputClass}
-          name='title'
-          placeholder='My Amazing Blog Post'
-          value={form.title}
-          onChange={change}
-          required
-        />
-      </div>
-
-      {/* Slug */}
-      <div className='flex flex-col gap-1.5'>
-        <label className='text-sm font-medium text-text-muted'>Slug *</label>
-        <input
-          className={inputClass}
-          name='slug'
-          placeholder='my-amazing-blog-post'
-          value={form.slug}
-          onChange={change}
-          required
-        />
-        <p className='text-xs text-text-muted/60'>
-          URL: /blog/
-          <span className='text-accent-cyan'>{form.slug || 'slug'}</span>
-        </p>
-      </div>
-
-      {/* Excerpt */}
-      <div className='flex flex-col gap-1.5'>
-        <label className='text-sm font-medium text-text-muted'>Excerpt *</label>
-        <textarea
-          className={`${inputClass} resize-none`}
-          name='excerpt'
-          placeholder='A brief summary of this post...'
-          value={form.excerpt}
-          onChange={change}
-          rows={3}
-          required
-        />
-      </div>
-
-      {/* Cover Image */}
-      <ImageUploadField
-        label='Cover Image'
-        value={form.coverImage}
-        onChange={(url) => setForm((prev) => ({ ...prev, coverImage: url }))}
-      />
-
-      {/* Tags */}
-      <div className='flex flex-col gap-1.5'>
-        <label className='text-sm font-medium text-text-muted'>
-          Tags * (comma separated)
-        </label>
-        <input
-          className={inputClass}
-          name='tags'
-          placeholder='React, Next.js, TypeScript'
-          value={form.tags}
-          onChange={change}
-          required
-        />
-      </div>
-
-      {/* Content */}
-      <div className='flex flex-col gap-1.5'>
-        <label className='text-sm font-medium text-text-muted'>Content *</label>
-        <RichTextEditor
-          content={form.content}
-          onChange={(c) => setForm((prev) => ({ ...prev, content: c }))}
-        />
-      </div>
-
-      {/* Published toggle */}
-      <div className='flex items-center gap-3 p-4 rounded-xl bg-white/[0.03] border border-border-glass'>
-        <button
-          type='button'
-          onClick={() => toggle('published', !form.published)}
-          role='switch'
-          aria-checked={form.published}
-          aria-label='Toggle blog publish status'
-          className={`relative h-7 w-14 rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-accent-cyan/50 ${
-            form.published
-              ? 'bg-accent-violet border-accent-violet/80'
-              : 'bg-white/10 border-border-glass'
-          }`}
-        >
-          <span
-            className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-white shadow-sm transition-all duration-200 ${
-              form.published ? 'left-8' : 'left-1'
-            }`}
-          />
-        </button>
-        <div>
-          <p className='text-text-primary text-sm font-medium'>
-            {form.published ? 'Published' : 'Draft'}
-          </p>
-          <p className='text-text-muted text-xs'>
-            {form.published
-              ? 'Post is public and visible to visitors'
-              : 'Post is hidden from public view'}
-          </p>
+    <form onSubmit={handleSubmit} className='grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]'>
+      <div className='flex min-w-0 flex-col gap-5'>
+        <Field label='Title'>
+          {(props) => <input {...props} name='title' value={form.title} onChange={change} required />}
+        </Field>
+        <Field label='Excerpt' hint='Shown in the post list and search results.'>
+          {(props) => <textarea {...props} name='excerpt' rows={3} value={form.excerpt} onChange={change} required />}
+        </Field>
+        <div className='flex flex-col gap-3'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Chips
+              label='Editor mode'
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'write', label: 'Write' },
+                { value: 'preview', label: 'Preview' },
+              ]}
+            />
+            <p className='font-mono text-xs text-muted'>
+              {form.content.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length} words ·{' '}
+              {readingTime(form.content)} min read
+            </p>
+          </div>
+          {/* Kept mounted so undo history survives a preview. */}
+          <div hidden={view !== 'write'}>
+            <RichTextEditor content={form.content} onChange={(c) => setForm((prev) => ({ ...prev, content: c }))} />
+          </div>
+          {view === 'preview' && (
+            <div className='panel p-5 sm:p-8'>
+              <Article
+                post={{
+                  ...form,
+                  tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
+                  coverImage: isImageSrc(form.coverImage) ? form.coverImage : '',
+                  createdAt: initialData?.createdAt,
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
 
-      <div className='flex items-center gap-4 pt-2'>
-        <Button type='submit' size='lg' loading={loading}>
-          {mode === 'create'
-            ? form.published
-              ? 'Publish Post'
-              : 'Save Draft'
-            : form.published
-              ? 'Update & Publish'
-              : 'Save as Draft'}
-        </Button>
-        <Button
-          type='button'
-          variant='ghost'
-          size='lg'
-          onClick={() => router.back()}
-        >
-          Cancel
-        </Button>
+      <div className='panel flex flex-col gap-5 p-5 xl:sticky xl:top-8'>
+        <label className='flex cursor-pointer items-start gap-3'>
+          <input
+            type='checkbox'
+            role='switch'
+            checked={form.published}
+            onChange={(e) => toggle('published', e.target.checked)}
+            className='mt-1 h-4 w-4 accent-accent'
+          />
+          <span>
+            <span className='block text-sm font-medium'>{form.published ? 'Published' : 'Draft'}</span>
+            <span className='block text-xs text-muted'>
+              {form.published ? 'Public and visible to visitors.' : 'Hidden from public view.'}
+            </span>
+          </span>
+        </label>
+        <Field label='Slug' hint={`/blog/${form.slug || 'slug'}`}>
+          {(props) => <input {...props} name='slug' value={form.slug} onChange={change} required />}
+        </Field>
+        <Field label='Tags' hint='Comma separated.'>
+          {(props) => <input {...props} name='tags' value={form.tags} onChange={change} required />}
+        </Field>
+        <ImageUploadField
+          label='Cover image'
+          value={form.coverImage}
+          onChange={(url) => setForm((prev) => ({ ...prev, coverImage: url }))}
+        />
+        <div className='flex flex-col gap-2 border-t border-line pt-4'>
+          <Button type='submit' loading={loading}>
+            {submitLabel}
+          </Button>
+          <Button type='button' variant='ghost' onClick={() => router.back()}>
+            Cancel
+          </Button>
+        </div>
       </div>
     </form>
   );

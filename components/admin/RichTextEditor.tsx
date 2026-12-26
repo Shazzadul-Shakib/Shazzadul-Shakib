@@ -41,11 +41,9 @@ const ToolbarButton = ({
     type='button'
     onClick={onClick}
     title={title}
-    className={`p-2 rounded-lg text-sm transition-all ${
-      active
-        ? 'bg-accent-violet text-white'
-        : 'text-text-muted hover:text-text-primary hover:bg-white/10'
-    }`}
+    aria-label={title}
+    aria-pressed={active}
+    className={`icon-btn text-sm ${active ? 'bg-raised text-accent-bright' : ''}`}
   >
     {children}
   </button>
@@ -63,14 +61,14 @@ export default function RichTextEditor({
       StarterKit,
       Link.configure({
         openOnClick: false,
-        HTMLAttributes: { class: 'text-accent-cyan underline' },
+        
       }),
       Placeholder.configure({ placeholder: 'Write your blog post here...' }),
-      Image.configure({ HTMLAttributes: { class: 'rounded-xl max-w-full' } }),
+      Image,
     ],
     content,
     editorProps: {
-      attributes: { class: 'tiptap-content focus:outline-none min-h-[400px]' },
+      attributes: { class: 'tiptap-content prose-content' },
     },
     onUpdate({ editor }) {
       onChange(editor.getHTML());
@@ -112,9 +110,9 @@ export default function RichTextEditor({
   };
 
   return (
-    <div className='border border-border-glass rounded-2xl overflow-hidden'>
+    <div className='overflow-hidden rounded-lg border border-line-strong bg-ink focus-within:border-accent'>
       {/* Toolbar */}
-      <div className='flex flex-wrap gap-1 p-3 border-b border-border-glass bg-white/[0.02]'>
+      <div className='flex flex-wrap gap-0.5 border-b border-line bg-panel p-2'>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBold().run()}
           active={editor.isActive('bold')}
@@ -130,7 +128,7 @@ export default function RichTextEditor({
           <FaItalic />
         </ToolbarButton>
 
-        <div className='w-px h-7 bg-border-glass mx-1 self-center' />
+        <div className='w-px h-7 bg-line-strong mx-1 self-center' />
 
         <ToolbarButton
           onClick={() =>
@@ -139,7 +137,7 @@ export default function RichTextEditor({
           active={editor.isActive('heading', { level: 1 })}
           title='Heading 1'
         >
-          <span className='text-xs font-black'>H1</span>
+          <span className='text-xs font-bold'>H1</span>
         </ToolbarButton>
         <ToolbarButton
           onClick={() =>
@@ -148,7 +146,7 @@ export default function RichTextEditor({
           active={editor.isActive('heading', { level: 2 })}
           title='Heading 2'
         >
-          <span className='text-xs font-black'>H2</span>
+          <span className='text-xs font-bold'>H2</span>
         </ToolbarButton>
         <ToolbarButton
           onClick={() =>
@@ -157,10 +155,10 @@ export default function RichTextEditor({
           active={editor.isActive('heading', { level: 3 })}
           title='Heading 3'
         >
-          <span className='text-xs font-black'>H3</span>
+          <span className='text-xs font-bold'>H3</span>
         </ToolbarButton>
 
-        <div className='w-px h-7 bg-border-glass mx-1 self-center' />
+        <div className='w-px h-7 bg-line-strong mx-1 self-center' />
 
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBulletList().run()}
@@ -191,7 +189,7 @@ export default function RichTextEditor({
           <FaCode />
         </ToolbarButton>
 
-        <div className='w-px h-7 bg-border-glass mx-1 self-center' />
+        <div className='w-px h-7 bg-line-strong mx-1 self-center' />
 
         <ToolbarButton
           onClick={addLink}
@@ -218,7 +216,7 @@ export default function RichTextEditor({
           }}
         />
 
-        <div className='w-px h-7 bg-border-glass mx-1 self-center' />
+        <div className='w-px h-7 bg-line-strong mx-1 self-center' />
 
         <ToolbarButton
           onClick={() => editor.chain().focus().undo().run()}
@@ -235,7 +233,7 @@ export default function RichTextEditor({
       </div>
 
       {/* Editor */}
-      <EditorContent editor={editor} className='min-h-[400px]' />
+      <EditorContent editor={editor} />
     </div>
   );
 }

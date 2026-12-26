@@ -1,194 +1,110 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { HiBars3, HiXMark } from 'react-icons/hi2';
 import { navLinks } from '@/utils/constants';
-import Button from '@/components/ui/Button';
-import MobileMenu from './MobileMenu';
-import { HiMenuAlt3, HiX } from 'react-icons/hi';
+import { buttonStyles } from '@/components/ui/Button';
+import SocialLinks from '@/components/ui/SocialLinks';
+import { cn } from '@/lib/utils';
+
+/** Tracks which home-page section is under the header. */
+function useActiveSection(enabled: boolean) {
+  const [active, setActive] = useState('');
+
+  useEffect(() => {
+    if (!enabled) return setActive('');
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-30% 0px -60% 0px' },
+    );
+    document.querySelectorAll('main section[id]').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [enabled]);
+
+  return active;
+}
 
 export default function Navbar({ resumeUrl }: { resumeUrl: string }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const active = useActiveSection(pathname === '/');
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-
-    // Sync immediately on mount/reload before any user scroll occurs.
-    onScroll();
-
-    // Re-check after browser restores scroll position on refresh/navigation.
-    const rafId = window.requestAnimationFrame(onScroll);
-    window.addEventListener('load', onScroll);
-    window.addEventListener('pageshow', onScroll);
-    window.addEventListener('scroll', onScroll, { passive: true });
-
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener('load', onScroll);
-      window.removeEventListener('pageshow', onScroll);
-      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
     };
-  }, [pathname]);
+  }, [open]);
 
-  useEffect(() => {
-    if (pathname !== '/') return;
-    const sections = [
-      'hero',
-      'about',
-      'skills',
-      'projects',
-      'experience',
-      'blog',
-      'contact',
-    ];
-
-    const updateActiveSection = () => {
-      const marker = window.scrollY + 140;
-      let current = sections[0];
-
-      for (const id of sections) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        if (el.offsetTop <= marker) {
-          current = id;
-        } else {
-          break;
-        }
-      }
-
-      setActiveSection(current);
-    };
-
-    updateActiveSection();
-    window.addEventListener('scroll', updateActiveSection, { passive: true });
-    window.addEventListener('resize', updateActiveSection);
-
-    return () => {
-      window.removeEventListener('scroll', updateActiveSection);
-      window.removeEventListener('resize', updateActiveSection);
-    };
-  }, [pathname]);
-
-  const handleNavClick = (href: string) => {
-    const sectionId = href.startsWith('/#') ? href.slice(2) : '';
-    if (!sectionId) {
-      setMobileOpen(false);
-      return;
-    }
-
-    if (pathname !== '/') {
-      router.push(`/#${sectionId}`);
-    } else {
-      const el = document.getElementById(sectionId);
-      el?.scrollIntoView({ behavior: 'smooth' });
-      window.history.replaceState(null, '', `/#${sectionId}`);
-    }
-    setMobileOpen(false);
+  const isActive = (href: string) => {
+    if (href.startsWith('/#')) return pathname === '/' && active === href.slice(2);
+    if (pathname === '/') return active === href.slice(1);
+    return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  return (
-    <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-deep/80 backdrop-blur-xl shadow-2xl shadow-black/25'
-            : 'bg-transparent'
-        }`}
+  const links = navLinks.map(({ label, href }) => (
+    <li key={label}>
+      <Link
+        href={href}
+        onClick={() => setOpen(false)}
+        aria-current={isActive(href) ? 'true' : undefined}
+        className={cn(
+          'block rounded-md px-3 py-3 text-base font-medium transition-colors md:py-2 md:text-sm',
+          isActive(href) ? 'bg-accent/15 text-fg' : 'text-muted hover:text-fg',
+        )}
       >
-        <div className='max-w-7xl mx-auto px-6 lg:px-8'>
-          <div className='flex items-center justify-between h-16 md:h-20'>
-            {/* Logo */}
-            <Link href='/' className='flex items-center gap-2 group'>
-              <div className='relative w-9 h-9'>
-                <Image
-                  src='/logoW.png'
-                  fill
-                  alt='S'
-                  className='object-contain'
-                />
-              </div>
-              <span className='font-grotesk font-bold text-text-primary hidden sm:block group-hover:text-accent-violet transition-colors'>
-                Shakib
-              </span>
-            </Link>
+        {label}
+      </Link>
+    </li>
+  ));
 
-            {/* Desktop Nav */}
-            <div className='hidden md:flex items-center gap-1'>
-              {navLinks.map((link) => {
-                const isHashLink = link.href.startsWith('/#');
-                const sectionLinkedRoute =
-                  pathname === '/' &&
-                  ((link.href === '/projects' &&
-                    activeSection === 'projects') ||
-                    (link.href === '/blog' && activeSection === 'blog'));
-                const isActive = isHashLink
-                  ? pathname === '/' && activeSection === link.href.slice(2)
-                  : sectionLinkedRoute ||
-                    pathname === link.href ||
-                    pathname.startsWith(`${link.href}/`);
-                return link.href.startsWith('/#') ? (
-                  <button
-                    key={link.label}
-                    onClick={() => handleNavClick(link.href)}
-                    className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
-                      isActive
-                        ? 'text-accent-violet bg-accent-violet/10'
-                        : 'text-text-muted hover:text-text-primary hover:bg-white/5'
-                    }`}
-                  >
-                    {link.label}
-                  </button>
-                ) : (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
-                      isActive
-                        ? 'text-accent-violet bg-accent-violet/10'
-                        : 'text-text-muted hover:text-text-primary hover:bg-white/5'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </div>
+  const resume = (className: string) => (
+    <a href={resumeUrl} target='_blank' rel='noopener noreferrer' className={buttonStyles('primary', 'sm', className)}>
+      Resume
+    </a>
+  );
 
-            {/* CTA + Mobile toggle */}
-            <div className='flex items-center gap-3'>
-              <a
-                href={resumeUrl}
-                target='_blank'
-                rel='noopener noreferrer'
-                className='hidden md:block'
-              >
-                <Button size='sm'>Hire Me</Button>
-              </a>
-              <button
-                onClick={() => setMobileOpen(!mobileOpen)}
-                className='md:hidden p-2 rounded-lg text-text-muted hover:text-text-primary hover:bg-white/5 transition-colors'
-                aria-label='Toggle menu'
-              >
-                {mobileOpen ? <HiX size={22} /> : <HiMenuAlt3 size={22} />}
-              </button>
-            </div>
-          </div>
+  return (
+    <header className='fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/80 backdrop-blur-md'>
+      <nav aria-label='Main' className='shell flex h-16 items-center justify-between gap-4'>
+        <Link href='/' className='flex items-center gap-2.5 font-semibold tracking-tight'>
+          <Image src='/logoW.png' width={28} height={28} alt='' />
+          Shakib
+        </Link>
+
+        <ul className='hidden items-center gap-1 md:flex'>{links}</ul>
+
+        <div className='flex items-center gap-2'>
+          {resume('hidden sm:inline-flex')}
+          <button
+            type='button'
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls='mobile-menu'
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className='icon-btn md:hidden'
+          >
+            {open ? <HiXMark size={22} /> : <HiBars3 size={22} />}
+          </button>
         </div>
       </nav>
+      <div aria-hidden className='scroll-progress absolute inset-x-0 -bottom-px h-0.5 bg-gradient-to-r from-accent to-cyan' />
 
-      <MobileMenu
-        isOpen={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        onNavClick={handleNavClick}
-        activeSection={activeSection}
-        pathname={pathname}
-        resumeUrl={resumeUrl}
-      />
-    </>
+      {open && (
+        <div id='mobile-menu' className='h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink md:hidden'>
+          <div className='shell flex flex-col gap-6 py-6'>
+            <ul className='divide-y divide-line'>{links}</ul>
+            {resume('w-full')}
+            <SocialLinks />
+          </div>
+        </div>
+      )}
+    </header>
   );
 }
